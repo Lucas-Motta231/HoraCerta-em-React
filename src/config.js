@@ -1,4 +1,4 @@
-export const LINK_SITE_PESSOAL = 'https://seu-site-pessoal.exemplo';
+export const LINK_SITE_PESSOAL = 'https://lucas-motta231.github.io/pagina-css-lucas/';
 
 export const CHAVES = {
     config: 'horacerta.config',
