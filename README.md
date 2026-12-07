@@ -1,91 +1,66 @@
-# HoraCerta – Projeto final (React)
+HoraCerta (React)
 
-**Aluno:** Lucas Motta Poncio
-**Curso:** Engenharia de Software – UTFPR, Campus Dois Vizinhos
-**Tecnologias:** React 18, React Router 6, Vite, Vitest e Testing Library
+Versão publicada: https://lucas-motta231.github.io/HoraCerta-em-React/
 
-Refatoração do Projeto 2 (calculadora de horas trabalhadas em HTML, CSS e JavaScript puro) para React. O objetivo não foi criar um produto novo, e sim ver como o framework muda a organização de uma aplicação que já funcionava.
+Aluno: Lucas Motta Poncio
+Curso: Engenharia de Software – UTFPR, Campus Dois Vizinhos
+Tecnologias: React 18, React Router 6 e Vite
 
-## Funcionalidades mantidas
+Sobre o projeto
 
-- Cálculo de total trabalhado, intervalo e saldo (hora extra ou negativo) com jornada configurável.
-- Turno que passa da meia-noite e dia sem intervalo.
-- Histórico com saldo acumulado, edição, remoção e exportação em CSV.
-- Aviso de feriado nacional via BrasilAPI (`fetch`, `async/await`, `Promise.all`).
-- Copiar resumo (Clipboard), compartilhar (Web Share, quando suportado) e baixar CSV (Blob).
-- Dados no `localStorage`, com as **mesmas chaves** da versão anterior: quem usou a versão em JS puro no mesmo endereço mantém o histórico.
+O HoraCerta é uma calculadora de horas trabalhadas. A pessoa informa a entrada, a saída para o intervalo, o retorno e a saída final, e a aplicação mostra na hora o total trabalhado, o tempo de intervalo e o saldo do dia, indicando se houve hora extra ou se faltaram horas.
 
-## Como executar
+Este projeto é a reimplementação, em React, da versão feita anteriormente com HTML, CSS e JavaScript puro. O objetivo não foi criar um produto novo, e sim entender como um framework muda a organização de uma aplicação que já funcionava.
 
-```bash
-npm install
-npm run dev      # servidor de desenvolvimento
-npm test         # 24 testes automatizados
-npm run build    # versão de produção na pasta dist/
-npm run preview  # testa o build localmente
-```
+Funcionalidades
+Cálculo do total trabalhado, do intervalo e do saldo em relação à jornada diária.
+Jornada configurável, com atalhos para 6h, 8h e 8h48.
+Turnos que passam da meia-noite e dias sem intervalo.
+Barra visual que mostra os períodos de trabalho e de intervalo.
+Histórico dos dias salvos, com saldo acumulado, edição e remoção.
+Aviso de feriado nacional, consultado na BrasilAPI.
+Cópia de um resumo do dia para a área de transferência.
+Página com explicação de uso e perguntas frequentes.
 
-## Estrutura
+Os dados ficam apenas no navegador, usando o localStorage. A única consulta externa é à BrasilAPI, que recebe somente o ano da data para informar os feriados. Se ela estiver fora do ar, a calculadora continua funcionando normalmente, apenas sem o aviso de feriado.
 
-```
-src/
-├── main.jsx                 ponto de entrada (Router + Provider)
-├── App.jsx                  tabela de rotas
-├── config.js                constantes (chaves, atalhos, campos)
-├── components/              Cabecalho, Rodape, Layout, Campo, HorariosDoDia, SeletorJornada,
-│                            Resultado, BarraDoDia, ListaHistorico, ItemHistorico, ...
-├── pages/                   Calculadora, HistoricoPagina, ComoUsar, NaoEncontrada
-├── context/                 HistoricoContext (estado compartilhado entre páginas)
-├── hooks/                   useLocalStorage, useFeriados, useMensagem, useDocumentTitle
-├── services/                feriadosService (API), storageService, navegadorService
-└── utils/                   calculo, tempo, resumo, registro (funções puras)
-```
+Páginas
+Calculadora: tela principal, com o formulário e o resultado.
+Histórico: lista dos dias salvos e do saldo acumulado.
+Como usar: passo a passo, explicação do cálculo e perguntas frequentes.
+Página não encontrada: exibida quando o endereço não existe.
+Organização do código
 
-## Incrementos da atividade
+O código fica na pasta src e é dividido por responsabilidade:
 
-| Incremento | Onde aparece |
-|---|---|
-| 1. Migração para framework | Toda a interface foi reescrita como componentes React com Vite; a lógica de cálculo (`utils/calculo.js`) foi reaproveitada |
-| 2. Componentização | `Campo` é usado para data, quatro horários e jornada (props `id`, `rotulo`, `tipo`, `valor`, `onChange` e `children`); `ListaHistorico` e `ItemHistorico` são reutilizados em duas páginas; `PerguntaFrequente` e `TituloPagina` também recebem props |
-| 3. Estado | `useState` para a data, `useLocalStorage` para horários e jornada, `Context` para o histórico. O resultado **não é guardado**: é derivado com `useMemo(() => calcular(dados))` |
-| 4. Efeitos e ciclo de vida | `useEffect` em `useLocalStorage` (persistir), `useFeriados` (buscar feriados com limpeza para evitar atualização após desmontar), `useMensagem` (temporizador com cleanup), `useDocumentTitle` e na `Calculadora` (receber registro enviado pela rota para edição) |
-| 5. Serviços e APIs | `feriadosService` concentra `fetch`, cache em `localStorage`, tempo limite com `AbortController` e remoção de requisições duplicadas; `useFeriados` usa `Promise.all` para os anos do histórico |
-| 6. Navegação | React Router: `/` (calculadora), `/historico`, `/como-usar` e rota `*` para página não encontrada; `NavLink` marca a página ativa; `navigate` com `state` leva o registro do histórico para edição |
-| 7. Qualidade e publicação | Código separado por responsabilidade, 24 testes (cálculo e interface), build de produção com Vite e deploy automático com GitHub Actions |
+components: peças reutilizáveis da interface, como campo de formulário, seletor de jornada, resultado, barra do dia, item do histórico, cabeçalho e rodapé.
+pages: uma por rota, montando os componentes de cada tela.
+hooks: lógica com estado e efeitos, como persistência no localStorage, busca de feriados, mensagens temporárias e título da página.
+services: acesso à API de feriados.
+utils: funções puras de cálculo, formatação de horários, criação de registros e montagem do resumo.
+Incrementos da atividade
+Migração para framework: toda a interface foi reescrita como componentes React com Vite. A lógica de cálculo da versão anterior foi reaproveitada.
+Componentização: o componente de campo é usado para a data, os quatro horários e a jornada. Os componentes do histórico, dos títulos e das perguntas frequentes também recebem propriedades e são reutilizados.
+Estado da aplicação: o estado local da calculadora guarda os dados digitados, e o histórico fica no componente principal e é repassado às páginas por propriedades. O resultado não é armazenado: ele é recalculado a partir do estado a cada atualização da tela.
+Efeitos e ciclo de vida: efeitos cuidam de gravar o histórico no navegador, buscar os feriados quando a data muda, apagar mensagens depois de alguns segundos e atualizar o título da página.
+Serviços e APIs: a consulta de feriados fica isolada em um serviço, usa fetch com async/await, guarda o resultado em memória para não repetir pedidos e trata falhas sem quebrar a tela.
+Navegação: o React Router organiza as páginas, o menu destaca a página ativa e a edição de um dia do histórico leva os dados de volta para a calculadora.
+Qualidade e publicação: o projeto é compilado com o Vite e publicado automaticamente no GitHub Pages por um fluxo do GitHub Actions a cada envio para a branch principal.
+Decisões
+Roteamento por hash: o GitHub Pages não redireciona rotas de aplicações de página única. Com endereços baseados em hash, o site funciona em qualquer subcaminho sem configuração extra.
+Estado derivado: na versão em JavaScript puro era preciso chamar funções manualmente para atualizar o resultado. Agora a tela é consequência direta do estado.
+Simplicidade: o histórico é compartilhado entre páginas por propriedades, sem biblioteca de estado, porque a aplicação é pequena.
+Dados protegidos: registros antigos ou inválidos no armazenamento do navegador são ignorados, para não impedir a aplicação de carregar.
+Comparação com a versão em JavaScript puro
+Aspecto	JavaScript puro	React
+Atualizar a tela	Chamar funções manualmente	A tela é consequência do estado
+Reuso de interface	Funções que criam elementos	Componentes com propriedades
+Páginas	Uma só	Quatro rotas
+Publicação	Copiar arquivos estáticos	Build e deploy automáticos
 
-## Decisões
+Para uma aplicação pequena como esta, o React traz mais estrutura do que o problema exige e gera um pacote final maior. Em troca, a interface sempre reflete o estado, os componentes são reaproveitados e o código fica mais fácil de evoluir. Em um projeto maior, esse custo se paga.
 
-- **HashRouter:** o GitHub Pages não sabe redirecionar rotas de SPA. Com `HashRouter` (endereços como `#/historico`) o site funciona em qualquer subcaminho, sem configuração extra. Por isso o Vite usa `base: './'`.
-- **Estado derivado:** na versão antiga havia um objeto `estado.calculo` e chamadas manuais a `atualizarResultado()`. Agora o cálculo é recalculado a partir do estado a cada render.
-- **Context só para o histórico:** é o único dado usado por mais de uma página. O resto fica no estado local da página.
-
-## Publicação no GitHub Pages
-
-1. Crie um repositório no GitHub e envie o projeto para a branch `main` (não envie `node_modules` nem `dist`: o `.gitignore` já cuida disso).
-2. Em **Settings → Pages**, em **Source**, escolha **GitHub Actions**.
-3. A cada `push` na `main`, o workflow `.github/workflows/deploy.yml` roda `npm ci`, `npm test`, `npm run build` e publica a pasta `dist`. Se um teste falhar, o site não é atualizado.
-4. O site fica em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
-5. Antes de publicar, troque o endereço em `src/config.js` (`LINK_SITE_PESSOAL`) pelo link do site pessoal. O rodapé tem só esse hyperlink.
-
-## Comparação com a versão em JavaScript puro
-
-| Aspecto | JavaScript puro | React |
-|---|---|---|
-| Arquivos | 3 (`index.html`, `style.css`, `script.js`) | 34 arquivos de código (`.js`/`.jsx`) + CSS |
-| Linhas | 953 (HTML 198 + JS 755, com comentários) | 1.025 de JS/JSX, sem testes |
-| Manipulação direta do DOM | 56 linhas (`querySelector`, `createElement`, `textContent`, `dataset`...) | Só em `navegadorService` (copiar e baixar arquivo) e em `document.title` |
-| Atualizar a tela | Chamar funções à mão (`atualizarResultado()`, `renderizarHistorico()`) | A tela é consequência do estado |
-| Reuso de interface | Funções que criam elementos | Componentes com props |
-| Eventos do histórico | Delegação de eventos com `data-acao` | `onClick` com callbacks recebidos por props |
-| Páginas | Uma só | 4 rotas |
-| Testes | Verificação manual | 24 automatizados (Vitest + Testing Library) |
-| Publicação | Copiar arquivos estáticos | Build + deploy automático |
-| Tamanho entregue | ≈ 46 kB sem compressão (HTML + CSS + JS) | ≈ 194 kB sem compressão (≈ 64 kB com gzip) |
-
-**Leitura da comparação:** para uma calculadora pequena, o React entrega mais estrutura do que o problema exige e deixa o pacote final cerca de quatro vezes maior. Em troca, a interface sempre reflete o estado, os componentes são reutilizados, a navegação e os testes ficam naturais e o código é mais fácil de crescer. Em um projeto maior, esse custo se paga.
-
-## Limitações
-
-- A BrasilAPI só informa feriados **nacionais**. Se estiver fora do ar, a calculadora funciona normalmente, sem o aviso.
-- Ferramenta de apoio: tolerâncias, adicional de horas extras e banco de horas dependem do contrato e da convenção da categoria.
-- Os dados ficam só no navegador; limpar os dados do site apaga o histórico (por isso existe o CSV).
+Limitações
+A BrasilAPI informa apenas feriados nacionais.
+A aplicação é uma ferramenta de apoio e não substitui o cartão de ponto: tolerâncias, adicional de horas extras e banco de horas dependem do contrato e da convenção de cada categoria.
+Os dados ficam só no navegador. Limpar os dados do site apaga o histórico.
